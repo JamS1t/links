@@ -1,11 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, Check, ChevronRight, Copy, Globe, Mail, MapPin, Share2, Sparkles, UserPlus } from 'lucide-react'
-import { Toaster } from '@/components/toast'
 import { toast } from '@/lib/toast'
 import { AsciiPortrait } from '@/components/ascii-portrait'
 import { BrandIcon } from '@/components/brand-icons'
 import { AiGlow } from '@/components/ai-glow'
-import { ChatWidget } from '@/components/chat-widget'
 import { Work } from '@/components/work'
 import { openChat } from '@/lib/chat'
 import { highlights, profile, projects, socials } from '@/data'
@@ -81,8 +79,6 @@ export default function App() {
           </footer>
         </main>
       </div>
-      <ChatWidget />
-      <Toaster />
     </>
   )
 }
