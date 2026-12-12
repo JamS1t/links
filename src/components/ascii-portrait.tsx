@@ -58,6 +58,7 @@ export function AsciiPortrait({
     let grid: Grid | null = null
     let atlas: HTMLCanvasElement | null = null
     let base: HTMLCanvasElement | null = null
+    let baked = 0 // rows of the settled portrait stamped into base so far
     let gw = 0
     let gh = 0
     let start = 0
@@ -103,7 +104,8 @@ export function AsciiPortrait({
       return true
     }
 
-    // Atlas: one glyph per level, in device pixels. Base: the settled portrait, drawn once from the atlas.
+    // Atlas: one glyph per level, in device pixels. Base: the settled portrait, stamped from the atlas a few rows
+    // per frame as the type-in settles them (bake), so no single frame pays for the whole portrait.
     function buildSprites(g: Grid) {
       gw = Math.ceil(g.cellW * g.dpr) + 2
       gh = Math.ceil(g.cellH * g.dpr) + 2
@@ -121,9 +123,14 @@ export function AsciiPortrait({
       base = document.createElement('canvas')
       base.width = canvas.width
       base.height = canvas.height
-      const bx = base.getContext('2d')!
+      baked = 0
+    }
+
+    function bake(rows: number) {
+      const g = grid!
+      const bx = base!.getContext('2d')!
       bx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0)
-      for (let y = 0; y < g.rows; y++) for (let x = 0; x < g.cols; x++) stamp(bx, g, levelOf(g.tone[y * g.cols + x]), x, y)
+      for (; baked < rows; baked++) for (let x = 0; x < g.cols; x++) stamp(bx, g, levelOf(g.tone[baked * g.cols + x]), x, baked)
     }
 
     function stamp(c: CanvasRenderingContext2D, g: Grid, level: number, x: number, y: number) {
@@ -165,7 +172,10 @@ export function AsciiPortrait({
         // fully settled are one blit from the cached portrait; only the moving band is drawn cell by cell.
         ctx.clearRect(0, 0, width, height)
         const settledRows = Math.max(0, Math.min(rows, Math.floor(((t0 - SPREAD - SCRAMBLE) / WAVE) * rows)))
-        if (settledRows) ctx.drawImage(base!, 0, 0, base!.width, settledRows * cellH * g.dpr, 0, 0, width, settledRows * cellH)
+        if (settledRows) {
+          bake(settledRows)
+          ctx.drawImage(base!, 0, 0, base!.width, settledRows * cellH * g.dpr, 0, 0, width, settledRows * cellH)
+        }
         const lastRow = Math.min(rows, Math.ceil((t0 / WAVE) * rows) + 1)
         for (let y = settledRows; y < lastRow; y++) {
           for (let x = 0; x < cols; x++) {
@@ -178,6 +188,7 @@ export function AsciiPortrait({
         return
       }
 
+      bake(rows) // no-op once the type-in has settled every row; a full pass after a resize or a skipped type-in
       ctx.clearRect(0, 0, width, height)
       ctx.drawImage(base!, 0, 0, width, height)
 
@@ -204,6 +215,9 @@ export function AsciiPortrait({
     }
 
     function rebuild() {
+      // The image's load and the observer's first callback both land here; only a new size needs a new grid.
+      const { width, height } = canvas.getBoundingClientRect()
+      if (grid && grid.width === width && grid.height === height) return
       cancelAnimationFrame(raf)
       if (!layout()) return
       if (animate) {

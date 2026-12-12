@@ -44,7 +44,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   return {
     // Preact runs the React code through preact/compat at ~1/10th of react-dom's size. TypeScript still checks against React's types.
-    plugins: [preact({ prerender: { enabled: false } }), tailwindcss(), csp(env.VITE_CHAT_API), preloadFont()],
+    // Prerender: the page ships as finished HTML (see prerender() in src/main.tsx) instead of an empty #root.
+    plugins: [preact({ prerender: { enabled: true, renderTarget: '#root' } }), tailwindcss(), csp(env.VITE_CHAT_API), preloadFont()],
     resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+    // Every supported browser has <link rel="modulepreload">; skip the polyfill (it became its own request).
+    build: { modulePreload: { polyfill: false } },
   }
 })

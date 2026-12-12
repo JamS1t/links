@@ -17,6 +17,8 @@ The production build adds a Content-Security-Policy meta tag (`vite.config.ts`),
 
 ## Performance notes
 
+- **Prerendered**: the build renders the page into `index.html` (`prerender()` in `src/main.tsx`), so it paints from
+  HTML and CSS alone and the script only hydrates it. The chat and toasts mount client-side, beside it.
 - **Project reels** in `public/work/` are phone-sized copies of sitsit.dev's 1600px masters: 800px, 30fps, H.264
   (hardware-decoded on every phone), no audio, faststart. Each one only downloads once its card is on screen, only the
   card in view plays, and none load under Save-Data, 2G or reduced motion. To refresh one from the sitsit-dev repo:
@@ -30,4 +32,5 @@ The production build adds a Content-Security-Policy meta tag (`vite.config.ts`),
 - **ASCII cover** samples `public/cover-ascii.jpg` (grayscale, 400px; the sampler only needs luminance), with the
   background cut out to flat white so the head reads as a clean silhouette; `public/cover.jpg` (the print card) is the
   same crop in colour. The live
-  version pre-renders glyphs into an atlas and caches the portrait, so a frame is a blit plus a few twinkling cells. It runs at 24fps, drops to 15fps on slow devices, and pauses while hidden or scrolled away.
+  version pre-renders glyphs into an atlas and caches the portrait row by row as the type-in settles it, so a frame is a
+  blit plus a few twinkling cells. It runs at 24fps, drops to 15fps on slow devices, and pauses while hidden or scrolled away.

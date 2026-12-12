@@ -8,8 +8,9 @@
     <meta name="description" content="Full-stack developer and AI engineer in the Philippines. Portfolio, contact, LinkedIn, GitHub, and booking in one place." />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- The ASCII cover is drawn from this; fetch it alongside the JS instead of after it. -->
-    <link rel="preload" as="image" href="/cover-ascii.jpg" fetchpriority="high" />
+    <!-- The ASCII cover is drawn from this; fetch it alongside the JS instead of after it. Default priority:
+         the canvas is decoration behind the text, so the font and stylesheet go first. -->
+    <link rel="preload" as="image" href="/cover-ascii.jpg" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content="James Carl Sitsit · Links" />
     <meta property="og:description" content="Full-stack developer · AI engineer. Portfolio, contact, and socials." />
@@ -18,6 +19,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script prerender type="module" src="/src/main.tsx"></script>
   </body>
 </html>
