@@ -17,6 +17,21 @@
     <meta name="twitter:card" content="summary" />
   </head>
   <body>
+    <!-- Loader: the wordmark draws itself while the script loads. main.tsx flies it into the header and removes it. -->
+    <div id="intro" aria-hidden="true">
+      <svg class="logo" viewBox="0 0 374 124" fill="none" stroke-width="20" stroke-linejoin="round" focusable="false">
+        <path class="s" pathLength="1" style="--i:0" d="M60 50h-33a15 15 0 0 0 0 30h16a15 15 0 0 1 0 30h-35" />
+        <path class="s" pathLength="1" style="--i:1" d="M92 40V120" />
+        <path class="s" pathLength="1" style="--i:2" d="M136 18V92a18 18 0 0 0 18 18h18" />
+        <path class="s" pathLength="1" style="--i:3" d="M116 50H252" />
+        <path class="s" pathLength="1" style="--i:4" d="M252 50h-33a15 15 0 0 0 0 30h16a15 15 0 0 1 0 30h-35" />
+        <path class="s" pathLength="1" style="--i:5" d="M284 40V120" />
+        <path class="s" pathLength="1" style="--i:6" d="M328 18V92a18 18 0 0 0 18 18h18" />
+        <path class="s" pathLength="1" style="--i:7" d="M308 50h58" />
+        <circle class="d" style="--i:0" cx="92" cy="16" r="12.5" />
+        <circle class="d" style="--i:1" cx="284" cy="16" r="12.5" />
+      </svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

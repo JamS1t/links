@@ -236,7 +236,7 @@ export function ChatWidget() {
   return createPortal(
     <div ref={rootRef}>
       {!open && (
-        <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex items-center gap-2 sm:right-5 sm:bottom-5">
+        <div className="chat-launcher fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex items-center gap-2 sm:right-5 sm:bottom-5">
           {/* Stays mounted and fades out, so collapsing on scroll animates instead of jumping. */}
           <button
             ref={minimizeRef}
