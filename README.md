@@ -13,6 +13,11 @@ Styled to match sitsit.dev (white, zinc, one indigo accent, Geist). The "Ask my 
 sitsit.dev assistant at `https://sitsit.dev/api/chat/`, which allows this origin over CORS. To point it at a local
 sitsit.dev in dev, set `VITE_CHAT_API=http://localhost:3000/api/chat/` here and `CHAT_CORS_ORIGINS=http://localhost:5173` there.
 
+Phone first: one column of thumb-sized tiles, two columns from 1024px. The wordmark (`src/components/logo.tsx`) is the
+same drawing as sitsit.dev's `Logo.tsx`; `index.html` carries a static copy that draws itself while the script loads,
+and `src/lib/intro.ts` flies it into the header (first visit in a tab only). `src/contributions.json` is a copy of
+sitsit.dev's `src/data/contributions.json`; refresh them together.
+
 The production build adds a Content-Security-Policy meta tag (`vite.config.ts`), since GitHub Pages can't send headers.
 
 ## Performance notes
