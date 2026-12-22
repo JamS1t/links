@@ -9,7 +9,8 @@ npm install
 npm run dev
 ```
 
-Styled to match sitsit.dev (white, zinc, one indigo accent, Geist). The "Ask my AI assistant" chat calls the
+Styled to match sitsit.dev (its `DESIGN.md` has the rules): one indigo family for every surface, mango only for the
+step that starts working together. The "Ask my AI assistant" chat calls the
 sitsit.dev assistant at `https://sitsit.dev/api/chat/`, which allows this origin over CORS. To point it at a local
 sitsit.dev in dev, set `VITE_CHAT_API=http://localhost:3000/api/chat/` here and `CHAT_CORS_ORIGINS=http://localhost:5173` there.
 
@@ -22,6 +23,9 @@ The production build adds a Content-Security-Policy meta tag (`vite.config.ts`),
 
 ## Performance notes
 
+- **Pre-rendered:** the build runs `src/prerender.tsx` and puts the finished page in `index.html`, so the text paints before
+  any script runs; `src/main.tsx` then hydrates it. Anything that reads the browser while rendering must wait for an effect
+  (the chat widget mounts that way). `npm run dev` renders in the browser as usual.
 - **Project reels** in `public/work/` are phone-sized copies of sitsit.dev's 1600px masters: 800px, 30fps, H.264
   (hardware-decoded on every phone), no audio, faststart. Each one only downloads once its card is on screen, only the
   card in view plays, and none load under Save-Data, 2G or reduced motion. To refresh one from the sitsit-dev repo:

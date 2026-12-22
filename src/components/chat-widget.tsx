@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { Sparkles, X } from 'lucide-react'
-import { AiGlow } from './ai-glow'
+import { ArrowRight, ArrowUp, X } from 'lucide-react'
+import { Pair } from './pair'
 import { OPEN_EVENT, postChat, SITE, splitLinks, splitSSE, warmChat, type StreamEvent } from '@/lib/chat'
 
 // Same assistant as the sitsit.dev chat widget, restyled only where this page differs.
@@ -10,8 +10,10 @@ type Message = { role: 'user' | 'assistant'; content: string }
 type Notice = { text: string; form: boolean } | null
 
 const GREETING =
-  "Hi, I'm James's assistant. I can tell you about his work, or take the details of a project so he can follow up."
-const STARTERS = ['What do you build?', 'Are you available?', 'I have a project']
+  "Hi, I'm James's assistant. Ask me about his work, or send him your project."
+const STARTERS = ['What do you build?', 'Are you available?']
+// The guided enquiry (three taps, a sentence, name and email) lives on sitsit.dev, which owns the form and its delivery.
+const ENQUIRY = `${SITE}/?chat=1&from=links`
 const OFFLINE = 'The assistant is offline right now. Please use the contact form.'
 const LOST = 'Connection lost. Try again.'
 // Distinct from OFFLINE (the server's own 503), so the two failures can be told apart.
@@ -21,12 +23,6 @@ const MINI_KEY = 'chat:minimized'
 // that way for the rest of the visit (sessionStorage, so reloads keep it and a new tab or visit starts full).
 const SCROLL_MINI = 80
 const SCROLLED_KEY = 'chat:scrolled'
-const LAUNCHER_SHADOW = 'shadow-[0_1px_2px_rgb(9_9_11/0.04),0_16px_40px_-20px_rgb(9_9_11/0.45)]'
-const PANEL_SHADOW = 'sm:shadow-[0_1px_2px_rgb(9_9_11/0.04),0_16px_40px_-20px_rgb(9_9_11/0.12)]'
-
-const fieldClass =
-  'min-w-0 flex-1 h-11 rounded-lg bg-canvas px-3.5 border border-line-strong text-fg placeholder:text-fg-4 text-base sm:text-[15px] shadow-[0_1px_2px_rgb(9_9_11/0.04)] hover:border-[#a1a1aa] focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgb(59_79_216/0.18)] transition-[border-color,box-shadow] duration-150 disabled:opacity-60'
-
 /** Assistant text as plain text nodes; only allow-listed links become anchors, opened in a new tab. */
 function Rendered({ text }: { text: string }) {
   return (
@@ -46,6 +42,7 @@ function Rendered({ text }: { text: string }) {
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
@@ -75,6 +72,7 @@ export function ChatWidget() {
   const stopRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const closeTimer = useRef(0)
 
   useEffect(() => {
     const onOpen = () => openPanel()
@@ -107,7 +105,8 @@ export function ChatWidget() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  useEffect(() => {
+  // Layout effect: the page must be usable again before focus goes back to the button that opened the chat.
+  useLayoutEffect(() => {
     if (!open || !sheet) return
     const siblings = [...document.body.children].filter((el) => el !== rootRef.current && !el.hasAttribute('inert'))
     siblings.forEach((el) => el.setAttribute('inert', ''))
@@ -116,7 +115,10 @@ export function ChatWidget() {
 
   // The input is disabled while a reply streams, so focus moves to Stop; Esc keeps working.
   useEffect(() => {
-    if (open) (streaming ? stopRef : inputRef).current?.focus()
+    if (!open) return
+    // On touch the keyboard waits for a tap; the panel takes focus instead.
+    const touch = matchMedia('(pointer: coarse)').matches
+    ;(streaming ? stopRef : touch ? panelRef : inputRef).current?.focus({ preventScroll: true })
   }, [streaming, open])
 
   useEffect(() => {
@@ -132,6 +134,8 @@ export function ChatWidget() {
   }
 
   function openPanel() {
+    clearTimeout(closeTimer.current)
+    setClosing(false)
     if (panelRef.current) return inputRef.current?.focus() // already open
     openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setOpen(true)
@@ -141,7 +145,15 @@ export function ChatWidget() {
   function close() {
     // Closing ends the reply, so a hidden panel never keeps spending tokens.
     abortRef.current?.abort()
+    if (closing) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishClose()
+    setClosing(true)
+    closeTimer.current = window.setTimeout(finishClose, 220)
+  }
+
+  function finishClose() {
     setOpen(false)
+    setClosing(false)
     const opener = openerRef.current
     requestAnimationFrame(() =>
       (opener?.isConnected && opener !== document.body ? opener : launcherRef.current)?.focus({ preventScroll: true }),
@@ -242,30 +254,26 @@ export function ChatWidget() {
             ref={minimizeRef}
             type="button"
             onClick={() => setMinimized(true)}
-            className={`flex size-8 items-center justify-center rounded-full bg-canvas text-fg-3 shadow-[inset_0_0_0_1px_var(--color-line-strong),0_1px_2px_rgb(9_9_11/0.04)] transition-[opacity,scale,visibility] duration-300 ease-out motion-reduce:transition-none hover:text-fg ${compact ? 'invisible scale-75 opacity-0' : ''}`}
+            className={`flex size-8 items-center justify-center rounded-full bg-canvas text-fg-3 shadow-[0_2px_10px_rgb(11_14_31/0.18)] transition-[opacity,scale,visibility] duration-300 ease-out motion-reduce:transition-none hover:text-fg ${compact ? 'invisible scale-75 opacity-0' : ''}`}
             aria-label="Minimize chat button"
           >
             <X className="size-4" />
           </button>
-          <AiGlow className={LAUNCHER_SHADOW}>
-            <button
-              ref={launcherRef}
-              type="button"
-              onClick={openPanel}
-              className={`btn btn-primary gap-0 transition-[padding,background-color,box-shadow,color] duration-300 ease-out motion-reduce:transition-none ${compact ? 'px-3' : ''}`}
-              aria-haspopup="dialog"
+          <button
+            ref={launcherRef}
+            type="button"
+            onClick={openPanel}
+            className={`chat-button transition-[padding] duration-300 ease-out motion-reduce:transition-none ${compact ? 'px-3.5' : 'px-5'}`}
+            aria-haspopup="dialog"
+          >
+            <Pair className="size-7 shrink-0" />
+            {/* The label folds to zero width (0fr grid track) but stays in the DOM as the button's name. */}
+            <span
+              className={`grid transition-[grid-template-columns,opacity,margin] duration-300 ease-out motion-reduce:transition-none ${compact ? 'grid-cols-[0fr] opacity-0' : 'ml-2.5 grid-cols-[1fr]'}`}
             >
-              <Sparkles
-                className={`shrink-0 transition-[width,height,color] duration-300 ease-out motion-reduce:transition-none ${compact ? '!size-5 text-canvas' : '!size-[1.05rem] text-[#c7cdf8]'}`}
-              />
-              {/* The label folds to zero width (0fr grid track) but stays in the DOM as the button's name. */}
-              <span
-                className={`grid transition-[grid-template-columns,opacity,margin] duration-300 ease-out motion-reduce:transition-none ${compact ? 'grid-cols-[0fr] opacity-0' : 'ml-2 grid-cols-[1fr]'}`}
-              >
-                <span className="overflow-hidden">Ask about my work</span>
-              </span>
-            </button>
-          </AiGlow>
+              <span className="overflow-hidden whitespace-nowrap">Ask about my work</span>
+            </span>
+          </button>
         </div>
       )}
 
@@ -277,97 +285,138 @@ export function ChatWidget() {
           aria-labelledby="chat-title"
           onKeyDown={(e) => e.key === 'Escape' && close()}
           tabIndex={-1}
-          className={`chat-panel fixed inset-0 z-50 flex flex-col bg-canvas focus:outline-none sm:inset-auto sm:right-5 sm:bottom-5 sm:h-[min(600px,calc(100dvh-2.5rem))] sm:w-[380px] sm:rounded-2xl sm:border sm:border-line ${PANEL_SHADOW}`}
+          className={`chat-panel ${closing ? 'is-closing' : ''} fixed inset-0 z-50 flex flex-col focus:outline-none sm:inset-auto sm:right-5 sm:bottom-5 sm:h-[min(660px,calc(100dvh-2.5rem))] sm:w-[410px]`}
         >
-          <p className="sr-only" aria-live="polite">
-            {announce}
-          </p>
-          <div className="flex items-center justify-between border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 sm:pt-4">
-            <div>
-              <p id="chat-title" className="font-medium text-fg">
-                James&rsquo;s assistant
-              </p>
-              <p className="text-[13px] text-fg-4">AI assistant. James follows up by email.</p>
-            </div>
-            <button type="button" onClick={close} className="rounded-full p-2 text-fg-3 hover:bg-muted hover:text-fg" aria-label="Close chat">
-              <X className="size-5" />
-            </button>
-          </div>
-
-          <div
-            ref={listRef}
-            className="flex-1 space-y-4 overflow-y-auto px-5 py-5 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]"
-          >
-            <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-fg-2">{GREETING}</p>
-            {messages.map((m, i) =>
-              m.role === 'user' ? (
-                <p key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl bg-muted px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-fg">
-                  {m.content}
+          <div className="chat-body">
+            <p className="sr-only" aria-live="polite">
+              {announce}
+            </p>
+            <div className="chat-head">
+              <Pair className={`size-9 shrink-0 ${streaming ? 'busy' : ''}`} />
+              <div className="min-w-0 flex-1">
+                <p id="chat-title" className="text-lg leading-tight font-semibold tracking-[-0.025em]">
+                  James&rsquo;s assistant
                 </p>
-              ) : (
-                <p key={i} className="text-[15px] leading-relaxed whitespace-pre-wrap text-fg-2">
-                  {m.content ? <Rendered text={m.content} /> : <span className="text-fg-4">Thinking&hellip;</span>}
-                </p>
-              ),
-            )}
-            {showStarters && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {STARTERS.map((s) => (
-                  <button key={s} type="button" className="btn btn-secondary btn-sm" onClick={() => send(s)}>
-                    {s}
-                  </button>
-                ))}
+                <p className="mt-0.5 text-[13px] text-pale">AI assistant. James follows up by email.</p>
               </div>
-            )}
-            {notice && (
-              <p className="text-sm text-fg-3" role="status">
-                {notice.text}{' '}
-                {notice.form && (
-                  <a href={`${SITE}/#contact`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">
-                    Open the contact form
-                  </a>
-                )}
-              </p>
-            )}
-          </div>
+              <button type="button" onClick={close} className="grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/15" aria-label="Close chat">
+                <X className="size-5" />
+              </button>
+            </div>
 
-          <form
-            className="flex gap-2 border-t border-line px-4 pt-4 pb-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              send(input)
-            }}
-          >
-            <label htmlFor="chat-input" className="sr-only">
-              Your message
-            </label>
-            <input
-              id="chat-input"
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={2000}
-              disabled={streaming}
-              placeholder="Ask about projects or availability"
-              className={fieldClass}
-              autoComplete="off"
-            />
-            {streaming ? (
-              <button ref={stopRef} type="button" className="btn btn-secondary" onClick={() => abortRef.current?.abort()}>
-                Stop
-              </button>
-            ) : (
-              <button type="submit" className="btn btn-primary" disabled={!input.trim()}>
-                Send
-              </button>
-            )}
-          </form>
-          <p className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-fg-4">
-            Messages are processed by an AI provider.{' '}
-            <a href={`${SITE}/privacy/`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">
-              Privacy
-            </a>
-          </p>
+            <div
+              ref={listRef}
+              className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]"
+            >
+              <p className={showStarters ? 'chat-hello' : 'text-[15px] leading-relaxed whitespace-pre-wrap text-fg-2'}>{GREETING}</p>
+              {messages.map((m, i) =>
+                m.role === 'user' ? (
+                  <p key={i} className="chat-msg ml-auto w-fit max-w-[85%] rounded-[1.25rem] rounded-br-md bg-accent px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-white">
+                    {m.content}
+                  </p>
+                ) : (
+                  <p key={i} className="chat-msg text-[15px] leading-relaxed whitespace-pre-wrap text-fg-2">
+                    {m.content ? (
+                      <Rendered text={m.content} />
+                    ) : (
+                      <span className="inline-flex items-center gap-2 text-fg-3">
+                        <Pair className="busy size-6 text-accent" />
+                        Thinking&hellip;
+                      </span>
+                    )}
+                  </p>
+                ),
+              )}
+              {showStarters && (
+                <div className="grid gap-2 pt-2">
+                  <a href={ENQUIRY} className="chat-starter is-lead">
+                    <span>
+                      Send James your project
+                      <span className="block text-[13px] font-normal text-fg-2">A few taps, one sentence, your name and email</span>
+                    </span>
+                    <ArrowRight className="arrow size-4" aria-hidden />
+                  </a>
+                  {STARTERS.map((t, i) => (
+                    <button key={t} type="button" className="chat-starter" style={{ '--i': i } as CSSProperties} onClick={() => send(t)}>
+                      {t}
+                      <ArrowRight className="arrow size-4" aria-hidden />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {notice && (
+                <p className="text-sm text-fg-3" role="status">
+                  {notice.text}{' '}
+                  {notice.form && (
+                    <a href={`${SITE}/#contact`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">
+                      Open the contact form
+                    </a>
+                  )}
+                </p>
+              )}
+            </div>
+
+            <div className="shrink-0 bg-page shadow-[0_-1px_0_var(--color-line)]">
+              {/* A new tab here, so the conversation is still open behind it. */}
+              {!showStarters && !leadSent && (
+                <a href={ENQUIRY} target="_blank" rel="noopener" className="chat-nudge w-fit">
+                  Send James your project
+                  <ArrowRight className="arrow size-4" aria-hidden />
+                </a>
+              )}
+              <form
+                className="px-4 pt-2 pb-2.5"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  send(input)
+                }}
+              >
+                <label htmlFor="chat-input" className="sr-only">
+                  Your message
+                </label>
+                <div className="relative flex rounded-full bg-canvas shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-shadow duration-150 focus-within:shadow-[inset_0_0_0_2px_var(--color-accent)]">
+                  <input
+                    id="chat-input"
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    maxLength={2000}
+                    disabled={streaming}
+                    enterKeyHint="send"
+                    placeholder="Ask about projects or availability"
+                    className="h-13 min-w-0 flex-1 bg-transparent pr-14 pl-5 text-base placeholder:text-fg-4 focus:outline-none disabled:opacity-60"
+                    autoComplete="off"
+                  />
+                  {streaming ? (
+                    <button
+                      ref={stopRef}
+                      type="button"
+                      onClick={() => abortRef.current?.abort()}
+                      aria-label="Stop reply"
+                      className="absolute right-1.5 bottom-1.5 grid size-10 place-items-center rounded-full bg-muted transition-colors hover:bg-line"
+                    >
+                      <span className="size-2.5 rounded-[2px] bg-current" />
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      disabled={!input.trim()}
+                      aria-label="Send message"
+                      className="absolute right-1.5 bottom-1.5 grid size-10 place-items-center rounded-full bg-accent text-white transition-[background-color,scale] duration-150 hover:bg-accent-hover active:scale-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-fg-4"
+                    >
+                      <ArrowUp className="size-5" />
+                    </button>
+                  )}
+                </div>
+              </form>
+              <p className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-fg-4 sm:pb-4">
+                Messages are processed by an AI provider.{' '}
+                <a href={`${SITE}/privacy/`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">
+                  Privacy
+                </a>
+              </p>
+            </div>
+          </div>
         </div>
       )}
     </div>,
