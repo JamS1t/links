@@ -22,8 +22,8 @@ type Grid = {
 // fontSize/maxDpr/intensity default to the site's values; the print card passes a smaller font, full DPR, stronger ink.
 //
 // alive: the portrait types itself in on load and a few characters twinkle. Off under reduced motion; paused while
-// hidden or scrolled away. Built for phones: every glyph is pre-drawn once into an atlas, the settled portrait is cached
-// as a bitmap, and each frame blits that bitmap and redraws the few twinkling cells (no fillText). Drops to 15fps if
+// hidden or scrolled away, and already settled if the loader covers it. Built for phones: every glyph is pre-drawn once
+// into an atlas, the settled portrait is cached as a bitmap, and each frame blits that bitmap and redraws the few twinkling cells (no fillText). Drops to 15fps if
 // frames run long.
 export function AsciiPortrait({
   src,
@@ -110,7 +110,7 @@ export function AsciiPortrait({
       atlas = document.createElement('canvas')
       atlas.width = gw * LEVELS
       atlas.height = gh
-      const a = atlas.getContext('2d')!
+      const a = atlas.getContext('2d', { willReadFrequently: true })! // read back below; a GPU canvas would stall
       a.font = `600 ${g.font * g.dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
       a.textBaseline = 'top'
       for (let l = 1; l <= LEVELS; l++) {
@@ -121,13 +121,35 @@ export function AsciiPortrait({
       base = document.createElement('canvas')
       base.width = canvas.width
       base.height = canvas.height
-      const bx = base.getContext('2d')!
-      bx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0)
-      for (let y = 0; y < g.rows; y++) for (let x = 0; x < g.cols; x++) stamp(bx, g, levelOf(g.tone[y * g.cols + x]), x, y)
+      // Copy glyph pixels straight into one buffer: thousands of drawImage calls here froze slow phones on load.
+      // Sizes are read once, up front; asking a canvas for its width per pixel is just as slow.
+      const from = new Uint32Array(a.getImageData(0, 0, atlas.width, gh).data.buffer)
+      const out = new ImageData(base.width, base.height)
+      const to = new Uint32Array(out.data.buffer)
+      const [stride, w, h] = [atlas.width, base.width, base.height]
+      for (let y = 0; y < g.rows; y++) {
+        for (let x = 0; x < g.cols; x++) {
+          const level = levelOf(g.tone[y * g.cols + x])
+          if (!level) continue
+          const left = snap(x * g.cellW, g)
+          const top = snap(y * g.cellH, g)
+          for (let py = Math.max(0, -top); py < gh && top + py < h; py++) {
+            for (let px = Math.max(0, -left); px < gw && left + px < w; px++) {
+              const v = from[py * stride + (level - 1) * gw + px]
+              const i = (top + py) * w + left + px
+              if (v > to[i]) to[i] = v // one ink colour, alpha in the top byte: where glyphs overlap, the denser wins
+            }
+          }
+        }
+      }
+      base.getContext('2d')!.putImageData(out, 0, 0)
     }
 
+    // A cell's corner in whole device pixels, one pixel out for the atlas padding.
+    const snap = (v: number, g: Grid) => Math.round(v * g.dpr) - 1
+
     function stamp(c: CanvasRenderingContext2D, g: Grid, level: number, x: number, y: number) {
-      if (level) c.drawImage(atlas!, (level - 1) * gw, 0, gw, gh, x * g.cellW - 1 / g.dpr, y * g.cellH - 1 / g.dpr, gw / g.dpr, gh / g.dpr)
+      if (level) c.drawImage(atlas!, (level - 1) * gw, 0, gw, gh, snap(x * g.cellW, g) / g.dpr, snap(y * g.cellH, g) / g.dpr, gw / g.dpr, gh / g.dpr)
     }
 
     // Exact original look, one pass: used by the print card and under reduced motion.
@@ -195,6 +217,7 @@ export function AsciiPortrait({
       raf = requestAnimationFrame(loop)
       if (now - last < frameMs - 2 || document.hidden) return
       if (grid && scrollY > grid.height * 1.1) return
+      if (last && document.getElementById('intro')) return // painted once; twinkling waits for the loader to lift
       last = now
       const t = performance.now()
       paintLive(now)
@@ -204,10 +227,15 @@ export function AsciiPortrait({
     }
 
     function rebuild() {
+      // The image load and the first resize notice arrive together: build once per size.
+      const { width, height } = canvas.getBoundingClientRect()
+      if (grid && grid.width === width && grid.height === height) return
       cancelAnimationFrame(raf)
       if (!layout()) return
+      last = 0
       if (animate) {
-        if (!start) start = performance.now()
+        // Behind the loader nobody would see it type in, so it starts settled.
+        if (!start) start = performance.now() - (document.getElementById('intro') ? REVEAL * 1000 : 0)
         raf = requestAnimationFrame(loop)
       } else {
         raf = requestAnimationFrame(paintStatic)
