@@ -144,7 +144,17 @@ function Actions() {
 }
 
 const since = new Date(commits.from + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const shade = (n: number) => (n === 0 ? '#e4e4e8' : n < 5 ? '#d5dafa' : n < 15 ? '#9fabf0' : n < 35 ? '#6577e4' : '#3b4fd8')
+const SHADES = ['#e4e4e8', '#d5dafa', '#9fabf0', '#6577e4', '#3b4fd8']
+const level = (n: number) => (n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 35 ? 3 : 4)
+
+/** The calendar as one path per shade. A grid of 300 elements cost slow phones half a second of layout. */
+const weekPaths = SHADES.map((_, l) =>
+  commits.weeks
+    .flatMap((week, w) =>
+      week.map((n, d) => (level(n) === l ? `M${w * 10 + 1} ${((w === 0 ? commits.firstWeekday : 0) + d) * 10 + 1}h6v6h-6z` : '')),
+    )
+    .join(''),
+)
 
 function Links() {
   const [github, ...rest] = [...socials].sort((a, b) => Number(b.id === 'github') - Number(a.id === 'github'))
@@ -161,15 +171,11 @@ function Links() {
         </a>
       ))}
       <a href={github.href} target="_blank" rel="noopener me" className="tile rise col-span-2">
-        <span aria-hidden className="weeks">
-          {commits.weeks.map((week, w) => (
-            <span key={w}>
-              {week.map((n, i) => (
-                <i key={i} style={{ background: shade(n), gridRowStart: w === 0 && i === 0 ? commits.firstWeekday + 1 : undefined }} />
-              ))}
-            </span>
+        <svg aria-hidden className="weeks" viewBox={`0 0 ${commits.weeks.length * 10 - 2} 68`} strokeWidth="2" strokeLinejoin="round">
+          {weekPaths.map((d, l) => (
+            <path key={l} d={d} fill={SHADES[l]} stroke={SHADES[l]} />
           ))}
-        </span>
+        </svg>
         <TileText label={github.label} sub={`${commits.total.toLocaleString('en-US')} contributions since ${since}`} />
       </a>
     </section>

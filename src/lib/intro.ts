@@ -1,8 +1,7 @@
-const SEEN = 'intro'
 const SKIP = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const
 
-/** Ends the loader in index.html once the page is rendered. First visit in a tab: let the wordmark finish drawing,
- *  then fly it into the header. Repeat visits, reduced motion, or any tap, key or scroll: straight to the page. */
+/** Ends the loader in index.html once the page is rendered. Every load: let the wordmark finish drawing, then
+ *  fly it into the header. Reduced motion, or any tap, key or scroll: straight to the page. */
 export function endIntro() {
   const intro = document.getElementById('intro')
   const logo = intro?.querySelector<SVGElement>('.logo')
@@ -11,14 +10,7 @@ export function endIntro() {
     intro.remove()
     SKIP.forEach((e) => removeEventListener(e, end))
   }
-  let seen = false
-  try {
-    seen = sessionStorage.getItem(SEEN) === '1'
-    sessionStorage.setItem(SEEN, '1')
-  } catch {
-    // Storage blocked: the intro just plays on every visit.
-  }
-  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return end()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return end()
   SKIP.forEach((e) => addEventListener(e, end, { passive: true }))
   setTimeout(end, 4000) // never trap the page behind it
 

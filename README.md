@@ -15,7 +15,7 @@ sitsit.dev in dev, set `VITE_CHAT_API=http://localhost:3000/api/chat/` here and 
 
 Phone first: one column of thumb-sized tiles, two columns from 1024px. The wordmark (`src/components/logo.tsx`) is the
 same drawing as sitsit.dev's `Logo.tsx`; `index.html` carries a static copy that draws itself while the script loads,
-and `src/lib/intro.ts` flies it into the header (first visit in a tab only). `src/contributions.json` is a copy of
+and `src/lib/intro.ts` flies it into the header (on every load; any tap, key or scroll skips it). `src/contributions.json` is a copy of
 sitsit.dev's `src/data/contributions.json`; refresh them together.
 
 The production build adds a Content-Security-Policy meta tag (`vite.config.ts`), since GitHub Pages can't send headers.
