@@ -18,7 +18,7 @@ type Grid = {
 }
 
 // Draws `src` as ASCII art (object-fit: cover, top-anchored, or zoomed onto `focus`).
-// ink 'dark' draws zinc characters for a white page (dense = dark); 'light' draws pale characters for a dark ground (dense = bright).
+// ink 'dark' draws night-blue characters for a light ground (dense = dark); 'light' draws pale characters for a dark ground (dense = bright).
 // fontSize/maxDpr/intensity default to the site's values; the print card passes a smaller font, full DPR, stronger ink.
 //
 // alive: the portrait types itself in on load and a few characters twinkle. Off under reduced motion; paused while
@@ -53,7 +53,7 @@ export function AsciiPortrait({
     const img = new Image()
     img.decoding = 'async'
     const animate = alive && !matchMedia('(prefers-reduced-motion: reduce)').matches
-    const inkRGB = ink === 'dark' ? [39, 39, 42] : [214, 218, 226]
+    const inkRGB = ink === 'dark' ? [11, 16, 48] : [214, 218, 226]
     let raf = 0
     let grid: Grid | null = null
     let atlas: HTMLCanvasElement | null = null

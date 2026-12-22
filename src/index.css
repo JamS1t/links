@@ -1,20 +1,27 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 
-/* Same system as sitsit.dev (see DESIGN.md there): white ground, zinc neutrals, one indigo accent, Geist. */
+/* Same system as sitsit.dev (see DESIGN.md there): one indigo family for every surface, mango only for the step that
+   starts working together, Geist. */
 @theme {
     --color-canvas: #ffffff;
-    --color-subtle: #fafafa;
-    --color-muted: #f4f4f5;
-    --color-line: #e4e4e7;
-    --color-line-strong: #d4d4d8;
-    --color-fg: #09090b;
-    --color-fg-2: #3f3f46;
-    --color-fg-3: #52525b;
-    --color-fg-4: #71717a;
+    --color-page: #e6eafc;
+    --color-night: #0b1030;
+    --color-dusk: #c6cefb;
+    --color-peri: #a3b1ff;
+    --color-mango: #ffc24a;
+    --color-mango-hover: #ffb01f;
+    --color-pale: #dfe4ff;
+    --color-subtle: #f3f5fe;
+    --color-muted: #dce1f9;
+    --color-line: #cfd5f3;
+    --color-line-strong: #b4bde8;
+    --color-fg: #0b0e1f;
+    --color-fg-2: #2e3148;
+    --color-fg-3: #44485f;
+    --color-fg-4: #575b74;
     --color-accent: #3b4fd8;
     --color-accent-hover: #2f40b8;
-    --color-accent-soft: #eef0fd;
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-spring: linear(0, 0.36 12%, 0.98 26%, 1.13 35%, 1.12 41%, 0.99 57%, 0.97 65%, 1 84%, 1);
     --shadow-frame: 0 0 0 1px rgb(9 9 11 / 0.06), 0 1px 2px rgb(9 9 11 / 0.04), 0 8px 24px -6px rgb(9 9 11 / 0.1),
@@ -26,61 +33,20 @@
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-}
-
-/* shadcn tokens (toaster), mapped onto the palette above. */
-:root {
-    --background: #ffffff;
-    --foreground: #09090b;
-    --card: #ffffff;
-    --card-foreground: #09090b;
-    --popover: #ffffff;
-    --popover-foreground: #09090b;
-    --primary: #09090b;
-    --primary-foreground: #ffffff;
-    --secondary: #f4f4f5;
-    --secondary-foreground: #09090b;
-    --muted-foreground: #71717a;
-    --accent-foreground: #09090b;
-    --destructive: #b91c1c;
-    --border: #e4e4e7;
-    --input: #d4d4d8;
-    --ring: #3b4fd8;
-    --radius: 0.5rem;
 }
 
 @layer base {
     * {
-        @apply border-border;
+        border-color: var(--color-line);
     }
     html {
         color-scheme: light;
         -webkit-tap-highlight-color: transparent;
-        scrollbar-color: var(--color-line-strong) var(--color-canvas);
+        scrollbar-color: var(--color-line-strong) var(--color-page);
     }
     body {
         font-family: var(--font-sans);
-        background-color: var(--color-canvas);
+        background-color: var(--color-page);
         color: var(--color-fg);
         caret-color: var(--color-accent);
         font-feature-settings: "ss01", "cv11";
@@ -95,8 +61,8 @@
         text-wrap: pretty;
     }
     ::selection {
-        background-color: var(--color-accent-soft);
-        color: var(--color-fg);
+        background-color: var(--color-accent);
+        color: #fff;
     }
     button:not(:disabled), [role="button"]:not(:disabled) {
         cursor: pointer;
@@ -146,7 +112,15 @@
         color: var(--color-canvas);
     }
     .btn-primary:hover {
-        background: #27272a;
+        background: #262b4d;
+    }
+    /* The signal: the step that starts working together. */
+    .btn-signal {
+        background: var(--color-mango);
+        color: var(--color-fg);
+    }
+    .btn-signal:hover {
+        background: var(--color-mango-hover);
     }
     .btn-secondary {
         background: var(--color-canvas);
@@ -155,7 +129,15 @@
     }
     .btn-secondary:hover {
         background: var(--color-subtle);
-        box-shadow: inset 0 0 0 1px #a1a1aa, 0 1px 2px rgb(9 9 11 / 0.04);
+        box-shadow: inset 0 0 0 1px #8b93bd, 0 1px 2px rgb(9 9 11 / 0.04);
+    }
+    .btn-night {
+        --dot: #8d9dff;
+        background: var(--color-night);
+        color: #fff;
+    }
+    .btn-night:hover {
+        background: #1a2152;
     }
     .btn:disabled {
         opacity: 0.55;
@@ -236,34 +218,22 @@
         filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.95));
     }
 
-    .chip {
-        display: inline-flex;
-        align-items: center;
-        height: 1.625rem;
-        padding: 0 0.6rem;
-        border-radius: 6px;
-        background: var(--color-muted);
-        color: var(--color-fg-2);
-        font-size: 0.8125rem;
-        font-weight: 450;
-    }
-
     /* Project status: a plain word. Live reads in ink, the rest in grey. */
     .status {
         font-size: 0.8125rem;
         font-weight: 500;
         line-height: 1;
-        color: var(--color-fg-3);
+        color: var(--on-2, var(--color-fg-3));
         white-space: nowrap;
     }
     .status.is-live {
-        color: var(--color-fg);
+        color: inherit;
     }
 
-    /* Soft panel for the short project list. */
+    /* White panel for the short project list. */
     .panel {
-        border-radius: 20px;
-        background: var(--color-muted);
+        border-radius: 22px;
+        background: var(--color-canvas);
         overflow: hidden;
     }
 
@@ -280,23 +250,97 @@
         background: var(--color-muted);
     }
 
+    /* ---------- grounds: every coloured surface sets its own text ---------- */
+    .ground {
+        --on-2: var(--color-fg-2);
+        background: var(--ground);
+        color: var(--on, var(--color-fg));
+    }
+    .ground-peri {
+        --ground: var(--color-peri);
+    }
+    .ground-dusk {
+        --ground: var(--color-dusk);
+    }
+    .ground-accent,
+    .ground-night {
+        --on: #fff;
+        --on-2: var(--color-pale);
+        --dot: var(--color-pale);
+        --ground: var(--color-accent);
+    }
+    .ground-night {
+        --ground: var(--color-night);
+    }
+    :is(.ground-accent, .ground-night) :focus-visible {
+        outline-color: #fff;
+    }
+    /* A card's own ring is drawn inside it, in its text colour, so it shows on every surface and is never cut off. */
+    .ground:focus-visible {
+        outline-color: currentColor;
+        outline-offset: -6px;
+        border-radius: 22px;
+    }
+    .on-2 {
+        color: var(--on-2, var(--color-fg-3));
+    }
+    /* Each sheet slides up over the one before. */
+    .sheet {
+        --lap: 2rem;
+        position: relative;
+        margin-top: calc(var(--lap) * -1);
+        border-radius: var(--lap) var(--lap) 0 0;
+    }
+
     /* ---------- page: phone column first, two columns from 1024px ---------- */
-    .page {
-        display: grid;
-        gap: 2.75rem;
-        max-width: 34rem;
+    .who {
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        padding: 0 1.25rem 4.25rem;
+    }
+    /* The wordmark's two dots, grown to the size of the room. */
+    .who::before,
+    .who::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #b1bdff;
+    }
+    .who::before {
+        width: 34rem;
+        right: -13rem;
+        top: 1rem;
+    }
+    .who::after {
+        width: 20rem;
+        left: -9rem;
+        bottom: -5rem;
+        background: #acb9ff;
+    }
+    .who > * {
+        max-width: 31.5rem;
         margin-inline: auto;
-        padding: 0 1.25rem max(7rem, calc(env(safe-area-inset-bottom) + 6rem));
+    }
+    .rest {
+        background: var(--color-page);
+        padding: 2.25rem 1.25rem 5rem;
+    }
+    .rest > div {
+        display: grid;
+        gap: 3.25rem;
+        max-width: 31.5rem;
+        margin-inline: auto;
     }
     .face {
         position: relative;
-        height: min(48svh, 27rem);
-        margin-inline: -1.25rem;
+        height: min(46svh, 26rem);
         margin-bottom: 0.25rem;
-        overflow: hidden;
     }
     .face canvas {
-        mask-image: linear-gradient(#000 62%, transparent);
+        mask-image: linear-gradient(transparent, #000 1.5rem, #000 66%, transparent);
     }
     .brand,
     .share {
@@ -304,39 +348,65 @@
         top: max(1rem, env(safe-area-inset-top));
     }
     .brand {
-        left: 0.75rem;
+        left: -0.5rem;
         display: grid;
         place-items: center;
         height: 2.75rem;
         padding: 0 0.5rem;
     }
     .share {
-        right: 1.25rem;
+        right: 0;
     }
     @media (min-width: 1024px) {
         .page {
-            grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
-            gap: 4rem;
-            max-width: 70rem;
-            padding-block: 2rem 6rem;
-            padding-inline: 2rem;
+            display: grid;
+            grid-template-columns: 27rem minmax(0, 1fr);
+            gap: 3.5rem;
+            max-width: 76rem;
+            margin-inline: auto;
+            padding: 1rem 2rem 6rem 1rem;
         }
         .who {
-            position: sticky;
-            top: 2rem;
+            display: flex;
+            flex-direction: column;
             align-self: start;
+            position: sticky;
+            top: 1rem;
+            height: calc(100svh - 2rem);
+            min-height: 40rem;
+            max-height: 58rem;
+            border-radius: 2.25rem;
+            padding: 0 1.75rem 1.75rem;
+        }
+        .who > * {
+            width: 100%;
+            max-width: none;
         }
         .face {
-            height: min(44svh, 27rem);
-            margin-inline: 0;
+            flex: 1;
+            min-height: 0;
+            height: auto;
         }
-        .brand {
-            top: 0;
-            left: -0.5rem;
+        .rest {
+            margin: 0;
+            border-radius: 0;
+            padding: 2.5rem 0 0;
         }
-        .share {
+        .rest > div {
+            max-width: none;
+        }
+    }
+    /* A short laptop screen has no room for the portrait and the buttons: let the panel scroll with the page. */
+    @media (min-width: 1024px) and (max-height: 760px) {
+        .who {
+            position: relative;
             top: 0;
-            right: 0;
+            height: auto;
+            min-height: 0;
+        }
+        .face {
+            flex: none;
+            height: 17rem;
         }
     }
 
@@ -351,11 +421,17 @@
         padding: 1.125rem;
         border-radius: 22px;
         overflow: hidden;
-        background: var(--color-muted);
+        background: var(--ground, var(--color-canvas));
         transition: background-color 0.2s, scale 0.4s var(--ease-spring);
     }
-    .tile:hover {
-        background: #ebebee;
+    .tile:not(.ground):hover {
+        background: var(--color-subtle);
+    }
+    .tile.ground-accent:hover {
+        background: var(--color-accent-hover);
+    }
+    .tile.ground-night:hover {
+        background: #151b45;
     }
     .tile:active {
         scale: 0.97;
@@ -381,7 +457,7 @@
         display: block;
         font-size: 14px;
         line-height: 1.4;
-        color: var(--color-fg-3);
+        color: var(--on-2, var(--color-fg-3));
         overflow-wrap: anywhere;
     }
     .tile-text > svg {
@@ -389,22 +465,11 @@
         width: 1.125rem;
         height: 1.125rem;
         margin-bottom: 0.125rem;
-        color: var(--color-fg-4);
+        color: var(--on-2, var(--color-fg-4));
         transition: translate 0.35s var(--ease-out-expo);
     }
     .tile:hover .tile-text > svg {
         translate: 2px -2px;
-    }
-    .tile-blue {
-        --dot: #c7cdf8;
-        background: var(--color-accent);
-        color: #fff;
-    }
-    .tile-blue:hover {
-        background: var(--color-accent-hover);
-    }
-    .tile-blue .tile-text :is(small, svg) {
-        color: #e3e6fc;
     }
     .action {
         display: flex;
@@ -412,31 +477,55 @@
         align-items: center;
         justify-content: center;
         gap: 0.375rem;
-        height: 4.5rem;
+        height: 4.25rem;
         border-radius: 18px;
-        background: var(--color-muted);
+        background: rgb(255 255 255 / 0.42);
         font-size: 14px;
         font-weight: 500;
-        color: var(--color-fg-2);
-        transition: background-color 0.15s, color 0.15s, scale 0.35s var(--ease-spring);
+        transition: background-color 0.15s, scale 0.35s var(--ease-spring);
     }
     .action:hover {
-        background: #ebebee;
-        color: var(--color-fg);
+        background: rgb(255 255 255 / 0.72);
     }
     .action svg {
         width: 1.25rem;
         height: 1.25rem;
     }
+    /* The calendar, drawn unlit and lit; the lit one is uncovered from left to right (Motion). */
     .weeks {
+        position: relative;
+        overflow: hidden;
+    }
+    .weeks svg {
         display: block;
         width: 100%;
         height: auto;
+    }
+    .weeks-lit {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+    }
+
+    /* ---------- work cards ---------- */
+    .card {
+        display: block;
+        height: 100%;
+        border-radius: 24px;
+        padding: 14px 14px 1.125rem;
+    }
+    .card .frame {
+        --shadow-frame: 0 20px 40px -20px rgb(11 14 31 / 0.55);
     }
 
     /* ---------- wordmark (logo.tsx) and loader (index.html, main.tsx) ---------- */
     .logo {
         overflow: visible;
+    }
+    .pair .d {
+        fill: var(--dot, currentColor);
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
     }
     .logo .s {
         stroke: currentColor;
@@ -453,32 +542,164 @@
         display: grid;
         place-items: center;
         pointer-events: none;
+        animation: intro-off 0s 5s forwards; /* if the script never arrives, the page still shows */
+    }
+    @keyframes intro-off {
+        to {
+            visibility: hidden;
+        }
     }
     #intro::before {
         content: "";
         position: absolute;
         inset: 0;
-        background: var(--color-canvas);
+        background: var(--color-accent);
     }
     #intro.go::before {
         opacity: 0;
         transition: opacity 0.32s ease-out;
     }
     #intro .logo {
+        --dot: var(--color-pale);
         position: relative;
         width: min(56vw, 23rem);
+        color: #fff;
+    }
+    /* White on indigo in the middle of the screen, ink by the time it lands in the header. */
+    #intro.go .logo {
+        --dot: var(--color-accent);
+        color: var(--color-fg);
+    }
+    #intro.go .logo :is(.s, .d) {
+        transition: stroke 0.3s 0.12s, fill 0.3s 0.12s;
     }
     #intro ~ #root .brand .logo {
         opacity: 0;
     }
 
-    .chat-panel {
-        animation: chat-rise 0.22s var(--ease-out-expo) both;
+    /* ---------- chat (chat-widget.tsx), as on sitsit.dev ---------- */
+    .chat-button {
+        --dot: #8d9dff;
+        display: inline-flex;
+        align-items: center;
+        height: 3.5rem;
+        border-radius: 9999px;
+        background: var(--color-night);
+        color: #fff;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        box-shadow:
+            0 0 0 1px rgb(255 255 255 / 0.14),
+            0 14px 34px -10px rgb(11 14 31 / 0.6);
     }
-    @keyframes chat-rise {
+    .chat-button:active {
+        scale: 0.96;
+    }
+    .chat-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--color-page);
+    }
+    @media (min-width: 640px) {
+        .chat-body {
+            border-radius: 1.75rem;
+            box-shadow:
+                0 0 0 3px rgb(255 255 255 / 0.9),
+                0 32px 80px -16px rgb(11 14 31 / 0.75);
+        }
+    }
+    .chat-head {
+        --dot: #8d9dff;
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--color-night);
+        padding: max(1rem, env(safe-area-inset-top)) 0.75rem 1rem 1.25rem;
+        color: #fff;
+    }
+    .chat-head :focus-visible {
+        outline-color: #fff;
+    }
+    .chat-hello {
+        padding-top: 0.25rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1.28;
+        letter-spacing: -0.03em;
+        text-wrap: pretty;
+    }
+    .chat-starter {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 3.25rem;
+        border-radius: 1.125rem;
+        background: var(--color-canvas);
+        padding-inline: 1.125rem;
+        font-weight: 500;
+        text-align: start;
+        transition:
+            background-color 0.2s,
+            color 0.2s,
+            scale 0.35s var(--ease-spring);
+    }
+    .chat-starter:hover {
+        background: var(--color-accent);
+        color: #fff;
+    }
+    .chat-starter:active {
+        scale: 0.98;
+    }
+    .chat-starter.is-lead {
+        min-height: 4.25rem;
+        background: var(--color-mango);
+    }
+    .chat-starter.is-lead:hover {
+        background: var(--color-mango-hover);
+        color: var(--color-fg);
+    }
+    .chat-starter .arrow,
+    .chat-nudge .arrow {
+        flex: none;
+        transition: transform 0.35s var(--ease-out-expo);
+    }
+    :is(.chat-starter, .chat-nudge):hover .arrow {
+        transform: translateX(3px);
+    }
+    .chat-nudge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        margin: 0.375rem 1rem 0;
+        border-radius: 9999px;
+        background: var(--color-dusk);
+        padding-inline: 1.125rem;
+        font-size: 15px;
+        font-weight: 500;
+    }
+    .chat-panel {
+        transform-origin: calc(100% - 28px) calc(100% - 24px);
+        animation: chat-pop-in 0.42s var(--ease-out-expo) both;
+    }
+    .chat-panel.is-closing {
+        animation: chat-pop-out 0.22s cubic-bezier(0.4, 0, 0.2, 1) both;
+        pointer-events: none;
+    }
+    @keyframes chat-pop-in {
         from {
             opacity: 0;
-            transform: translateY(12px);
+            transform: translateY(24px) scale(0.6);
+        }
+    }
+    @keyframes chat-pop-out {
+        to {
+            opacity: 0;
+            transform: translateY(16px) scale(0.92);
         }
     }
 }
@@ -498,16 +719,89 @@
         animation: logo-drop 0.48s both;
         animation-delay: calc(200ms + var(--i) * 90ms);
     }
+    [data-view="in"] .logo .s {
+        stroke-dasharray: 1 2;
+        animation: logo-draw 0.9s var(--ease-out-expo) both;
+        animation-delay: calc(var(--i) * 80ms);
+    }
+    [data-view="in"] .logo .d {
+        animation: logo-drop 0.9s both;
+        animation-delay: calc(520ms + var(--i) * 160ms);
+    }
+    [data-view="wait"] .logo {
+        visibility: hidden;
+    }
+    .pair.busy .d {
+        animation: pair-hop 1s infinite both;
+        animation-delay: calc(var(--i) * 160ms);
+    }
+    .btn:hover .pair .d,
+    .chat-button:hover .pair .d {
+        animation: pair-hop 0.7s both;
+        animation-delay: calc(var(--i) * 110ms);
+    }
+    /* Pointing at the assistant's button makes the one in the corner wave, so people see where it lives. */
+    body:has([data-chat]:is(:hover, :focus-visible)) .chat-button {
+        animation: wave 0.9s 2 both;
+    }
+    .chat-msg {
+        animation: msg-in 0.35s var(--ease-out-expo) both;
+    }
+    .chat-starter,
+    .chat-hello {
+        animation: msg-in 0.5s var(--ease-out-expo) both;
+        animation-delay: calc(120ms + var(--i, -1) * 60ms);
+    }
+    /* The page sits a little low behind the loader, then rises as the wordmark flies off. Moved, never hidden. */
+    #intro ~ #root .enter {
+        translate: 0 3.5rem;
+    }
+    #intro.go ~ #root .enter {
+        translate: 0 0;
+        transition: translate 0.9s var(--ease-out-expo);
+    }
     a:hover > .logo .d {
         animation: logo-hop 0.6s both;
         animation-delay: calc(var(--i) * 90ms);
     }
-    /* Tied to scroll position: tiles settle into place as they arrive, and are always readable. */
-    @supports (animation-timeline: view()) {
-        .rise {
-            animation: rise linear both;
+    /* Tied to scroll position, so nothing lags behind the finger or replays; every piece is readable throughout. */
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .swing-l,
+        .swing-r {
+            animation: swing-left linear both;
             animation-timeline: view();
-            animation-range: entry 0% entry min(100%, 14rem);
+            animation-range: entry 0% entry min(100%, 16rem);
+        }
+        .swing-r {
+            animation-name: swing-right;
+        }
+        .settle {
+            animation: settle linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry min(100%, 20rem);
+        }
+        .slide-x {
+            animation: slide-x linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 20%;
+        }
+        .zoom-out {
+            animation: zoom-out linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 45%;
+        }
+        /* The calendar lights up from left to right: a window slides open, its picture stays put. */
+        .weeks {
+            view-timeline: --lights;
+        }
+        .weeks-lit,
+        .weeks-lit > svg {
+            animation: open-x linear both;
+            animation-timeline: --lights;
+            animation-range: entry 25% cover 34%;
+        }
+        .weeks-lit > svg {
+            animation-name: hold-x;
         }
         @media (max-width: 1023px) {
             /* The first screen already has a full "Ask my AI assistant" button, so the floating one waits
@@ -521,6 +815,11 @@
                 animation: cover-zoom linear both;
                 animation-timeline: scroll(root);
                 animation-range: 0 40svh;
+            }
+            .who::before {
+                animation: drift linear both;
+                animation-timeline: scroll(root);
+                animation-range: 0 120svh;
             }
         }
     }
@@ -536,9 +835,92 @@
         visibility: visible;
     }
 }
-@keyframes rise {
+@keyframes swing-left {
     from {
-        transform: translateY(28px) scale(0.97);
+        transform: translate(-9%, 90px) rotate(-4deg);
+    }
+}
+@keyframes swing-right {
+    from {
+        transform: translate(9%, 90px) rotate(4deg);
+    }
+}
+@keyframes slide-x {
+    from {
+        transform: translateX(3.5rem);
+    }
+}
+@keyframes zoom-out {
+    from {
+        transform: scale(1.16);
+    }
+}
+@keyframes open-x {
+    from {
+        transform: translateX(-100%);
+    }
+}
+@keyframes hold-x {
+    from {
+        transform: translateX(100%);
+    }
+}
+@keyframes pair-hop {
+    0%,
+    60%,
+    100% {
+        translate: 0 0;
+        scale: 1;
+    }
+    12% {
+        scale: 1.2 0.75;
+    }
+    32% {
+        translate: 0 -4px;
+        scale: 0.94 1.1;
+    }
+    50% {
+        translate: 0 0;
+        scale: 1.14 0.82;
+    }
+}
+@keyframes wave {
+    0%,
+    70%,
+    100% {
+        rotate: 0deg;
+        scale: 1;
+    }
+    12% {
+        rotate: -12deg;
+        scale: 1.14;
+    }
+    28% {
+        rotate: 10deg;
+        scale: 1.14;
+    }
+    44% {
+        rotate: -6deg;
+        scale: 1.08;
+    }
+    56% {
+        rotate: 4deg;
+    }
+}
+@keyframes msg-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+}
+@keyframes settle {
+    from {
+        transform: translateY(64px) scale(0.94);
+    }
+}
+@keyframes drift {
+    to {
+        transform: translateY(-22vh);
     }
 }
 @keyframes logo-draw {
@@ -608,81 +990,6 @@
     to {
         transform: scale(1.12);
         opacity: 0.55;
-    }
-}
-
-/* AI assistant buttons (see ai-glow.tsx): an indigo gradient border that rotates, and a soft blurred halo
-   that breathes. Colours are the site's indigo ramp, so it reads as the one accent, just alive.
-   Cheap on phones: the ring is a gradient square turning behind the button (transform only, on the
-   compositor), sized just past the button's diagonal; the halo is blurred once and only its opacity animates. */
-.ai-glow {
-    --ai-stops: #3b4fd8, #6577e4 18%, #d5dafa 30%, #9fabf0 42%, #3b4fd8 58%, #7b6cf0 74%, #c7cdf8 86%, #3b4fd8;
-    position: relative;
-    display: inline-flex;
-    isolation: isolate;
-    border-radius: 9999px;
-    padding: 1.5px;
-}
-.ai-glow > :last-child {
-    position: relative;
-    flex: 1;
-}
-.ai-glow-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    pointer-events: none;
-}
-.ai-glow-ring::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(110%, 4rem);
-    aspect-ratio: 1;
-    background: conic-gradient(from 0deg, var(--ai-stops));
-    transform: translate(-50%, -50%);
-}
-.ai-glow::before {
-    content: "";
-    position: absolute;
-    inset: 1px 0 -1px;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(100deg, #9fabf0, #3b4fd8 35%, #7b6cf0 65%, #c7cdf8);
-    filter: blur(6px);
-    opacity: 0.3;
-    pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .ai-glow-ring::before {
-        animation: ai-spin 4s linear 3; /* then rests */
-        will-change: transform;
-    }
-    .ai-glow::before {
-        animation: ai-breathe 3.2s ease-in-out 4;
-        will-change: opacity;
-    }
-    .ai-glow:hover::before {
-        animation-duration: 1.6s;
-    }
-}
-
-@keyframes ai-spin {
-    to {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
-}
-
-@keyframes ai-breathe {
-    0%,
-    100% {
-        opacity: 0.18;
-    }
-    50% {
-        opacity: 0.38;
     }
 }
 
