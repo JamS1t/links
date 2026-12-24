@@ -1,10 +1,10 @@
 // Single place to edit profile content. Sourced from github.com/JamS1t + sitsit.dev.
 export const profile = {
   name: 'James Carl Sitsit',
-  role: 'Full-stack developer · AI engineer',
+  role: 'AI-native product engineer',
   location: 'Eastern Visayas, Philippines (UTC+8)',
-  bio: 'I ship AI-powered web apps and operational tools to production, and care most about the part after the demo.',
-  availability: 'Open for freelance projects',
+  bio: 'I build and ship AI-native products that make it to production, and care most about the part after the demo.',
+  availability: 'Open to selected projects',
   email: 'jamescarlsitsit@gmail.com',
   site: 'https://sitsit.dev',
   booking: 'https://cal.com/sitsit.dev/intro',
@@ -41,6 +41,14 @@ export const projects: Project[] = [
     href: work('algolens/'),
     image: media('algolens.webp'),
     video: media('algolens.mp4'),
+  },
+  {
+    name: 'GranTyping',
+    tagline: 'Free 3D racing game where your typing is the throttle',
+    status: 'Live',
+    href: work('grantyping/'),
+    image: media('grantyping.webp'),
+    video: media('grantyping.mp4'),
   },
   {
     name: 'MutualLink',

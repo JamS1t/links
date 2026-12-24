@@ -1,0 +1,10 @@
+# James Carl Sitsit: links
+
+> AI-native product engineer in Eastern Visayas, Philippines. This page is a short list of links. The full site, with case studies, writing and quick answers, is https://sitsit.dev/
+
+- [Full site](https://sitsit.dev/)
+- [Summary for AI assistants](https://sitsit.dev/llms.txt)
+- [Live demos](https://demos.sitsit.dev/)
+- [Book a 15-minute call](https://cal.com/sitsit.dev/intro)
+- [LinkedIn](https://www.linkedin.com/in/james-carl-sitsit)
+- [GitHub](https://github.com/JamS1t)
